@@ -1432,8 +1432,41 @@
       "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
     }
   ],
-  "tokens": {
-    "input": 0,
-    "output": 0
-  }
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `HeritageColdStartManager` connect `Community 0` to `Community 20`?",
+      "why": "High betweenness centrality (0.186) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `audit_verify()` connect `Community 2` to `Community 0`?",
+      "why": "High betweenness centrality (0.131) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 31 inferred relationships involving `HeritageColdStartManager` (e.g. with `AdaptRequest` and `AdoptionRecordRequest`) actually correct?",
+      "why": "`HeritageColdStartManager` has 31 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 30 inferred relationships involving `RevisionEngine` (e.g. with `AdaptRequest` and `AdoptionRecordRequest`) actually correct?",
+      "why": "`RevisionEngine` has 30 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 30 inferred relationships involving `AdaptationMapper` (e.g. with `AdaptRequest` and `AdoptionRecordRequest`) actually correct?",
+      "why": "`AdaptationMapper` has 30 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 30 inferred relationships involving `AdaptedSuggestion` (e.g. with `AdaptRequest` and `AdoptionRecordRequest`) actually correct?",
+      "why": "`AdaptedSuggestion` has 30 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 30 inferred relationships involving `AdaptationStrategy` (e.g. with `AdaptRequest` and `AdoptionRecordRequest`) actually correct?",
+      "why": "`AdaptationStrategy` has 30 INFERRED edges - model-reasoned connections that need verification."
+    }
+  ]
 }
