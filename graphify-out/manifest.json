@@ -1,0 +1,682 @@
+{
+  "heritage-cbr.bak.20260713-1050/api/cbr_engine.py": {
+    "mtime": 1783948078.005954,
+    "ast_hash": "3260db891d159315af0d17911e4db75f",
+    "semantic_hash": "3260db891d159315af0d17911e4db75f"
+  },
+  "heritage-cbr.bak.20260713-1050/api/cbr_gis_bridge.py": {
+    "mtime": 1783948078.003508,
+    "ast_hash": "8b2735c9610729a98196aba3c5c883bb",
+    "semantic_hash": "8b2735c9610729a98196aba3c5c883bb"
+  },
+  "heritage-cbr.bak.20260713-1050/api/main.py": {
+    "mtime": 1783948078.0068176,
+    "ast_hash": "c29bfbdde5752a90a44c1f7cc4cb139a",
+    "semantic_hash": "c29bfbdde5752a90a44c1f7cc4cb139a"
+  },
+  "heritage-cbr.bak.20260713-1050/api/similarity_config.py": {
+    "mtime": 1783948078.0063915,
+    "ast_hash": "009d99b54e2e243a780018718c3a5e96",
+    "semantic_hash": "009d99b54e2e243a780018718c3a5e96"
+  },
+  "heritage-cbr.bak.20260713-1050/api/test_bridge.py": {
+    "mtime": 1783948078.0072856,
+    "ast_hash": "4fb8c42435fdae47fc4f67da9973da58",
+    "semantic_hash": "4fb8c42435fdae47fc4f67da9973da58"
+  },
+  "heritage-cbr.bak.20260713-1050/db/init/01_schema.sql": {
+    "mtime": 1783948078.0017047,
+    "ast_hash": "6acc9deb62f5e1a1d8e2759afc571b82",
+    "semantic_hash": "6acc9deb62f5e1a1d8e2759afc571b82"
+  },
+  "heritage-cbr.bak.20260713-1050/db/init/02_seed_cases.sql": {
+    "mtime": 1783948078.0013242,
+    "ast_hash": "533a1cc79757b95c2b92e2f4d4754b8d",
+    "semantic_hash": "533a1cc79757b95c2b92e2f4d4754b8d"
+  },
+  "heritage-cbr.bak.20260713-1050/qgis-plugin/heritage_cbr/__init__.py": {
+    "mtime": 1783948078.0001926,
+    "ast_hash": "632743fc627531363b9ee090b527d6e0",
+    "semantic_hash": "632743fc627531363b9ee090b527d6e0"
+  },
+  "heritage-cbr.bak.20260713-1050/qgis-plugin/heritage_cbr/main_plugin.py": {
+    "mtime": 1783948078.0006156,
+    "ast_hash": "03f83e0cca0587e228f538882b2416fa",
+    "semantic_hash": "03f83e0cca0587e228f538882b2416fa"
+  },
+  "heritage-cbr.bak.20260713-1050/start.sh": {
+    "mtime": 1783948078.0076354,
+    "ast_hash": "e7b63819daad51de024abf1da841c869",
+    "semantic_hash": "e7b63819daad51de024abf1da841c869"
+  },
+  "heritage-cbr.bak.20260713-1050/web/app.py": {
+    "mtime": 1783948077.999011,
+    "ast_hash": "0ca740436438e4545f0e3982a0b17739",
+    "semantic_hash": "0ca740436438e4545f0e3982a0b17739"
+  },
+  "heritage-cbr.bak.20260713-1110/api/cbr_engine.py": {
+    "mtime": 1783949101.5752635,
+    "ast_hash": "2649973ba2b727bf9cee8a2d02444e72",
+    "semantic_hash": "2649973ba2b727bf9cee8a2d02444e72"
+  },
+  "heritage-cbr.bak.20260713-1110/api/cbr_gis_bridge.py": {
+    "mtime": 1783949101.5730178,
+    "ast_hash": "8b2735c9610729a98196aba3c5c883bb",
+    "semantic_hash": "8b2735c9610729a98196aba3c5c883bb"
+  },
+  "heritage-cbr.bak.20260713-1110/api/core/__init__.py": {
+    "mtime": 1783949101.5716085,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "heritage-cbr.bak.20260713-1110/api/core/adaptation_mapper.py": {
+    "mtime": 1783949101.571499,
+    "ast_hash": "be0ffe8ac9008ec1a5db59d03bbb7176",
+    "semantic_hash": "be0ffe8ac9008ec1a5db59d03bbb7176"
+  },
+  "heritage-cbr.bak.20260713-1110/api/core/revision_engine.py": {
+    "mtime": 1783949101.571297,
+    "ast_hash": "aeb21eb42bde122e7d57f4440e6b083b",
+    "semantic_hash": "aeb21eb42bde122e7d57f4440e6b083b"
+  },
+  "heritage-cbr.bak.20260713-1110/api/main.py": {
+    "mtime": 1783949101.5757072,
+    "ast_hash": "91c8a977de9919c8b6d557533c21735a",
+    "semantic_hash": "91c8a977de9919c8b6d557533c21735a"
+  },
+  "heritage-cbr.bak.20260713-1110/api/similarity_config.py": {
+    "mtime": 1783949101.575506,
+    "ast_hash": "1cdbcd380f20eaa121d619325cf9b820",
+    "semantic_hash": "1cdbcd380f20eaa121d619325cf9b820"
+  },
+  "heritage-cbr.bak.20260713-1110/api/strategy/__init__.py": {
+    "mtime": 1783949101.5763116,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "heritage-cbr.bak.20260713-1110/api/strategy/case_freshness.py": {
+    "mtime": 1783949101.5767205,
+    "ast_hash": "25ba05837a1ae034bf564570f68c16ae",
+    "semantic_hash": "25ba05837a1ae034bf564570f68c16ae"
+  },
+  "heritage-cbr.bak.20260713-1110/api/strategy/cold_start.py": {
+    "mtime": 1783949101.5770142,
+    "ast_hash": "6ca597686955b02f231c72c588557962",
+    "semantic_hash": "6ca597686955b02f231c72c588557962"
+  },
+  "heritage-cbr.bak.20260713-1110/api/test_bridge.py": {
+    "mtime": 1783949101.576072,
+    "ast_hash": "4fb8c42435fdae47fc4f67da9973da58",
+    "semantic_hash": "4fb8c42435fdae47fc4f67da9973da58"
+  },
+  "heritage-cbr.bak.20260713-1110/db/init/01_schema.sql": {
+    "mtime": 1783949101.5702627,
+    "ast_hash": "6acc9deb62f5e1a1d8e2759afc571b82",
+    "semantic_hash": "6acc9deb62f5e1a1d8e2759afc571b82"
+  },
+  "heritage-cbr.bak.20260713-1110/db/init/02_seed_cases.sql": {
+    "mtime": 1783949101.5698385,
+    "ast_hash": "533a1cc79757b95c2b92e2f4d4754b8d",
+    "semantic_hash": "533a1cc79757b95c2b92e2f4d4754b8d"
+  },
+  "heritage-cbr.bak.20260713-1110/qgis-plugin/heritage_cbr/__init__.py": {
+    "mtime": 1783949101.568615,
+    "ast_hash": "632743fc627531363b9ee090b527d6e0",
+    "semantic_hash": "632743fc627531363b9ee090b527d6e0"
+  },
+  "heritage-cbr.bak.20260713-1110/qgis-plugin/heritage_cbr/main_plugin.py": {
+    "mtime": 1783949101.5690677,
+    "ast_hash": "03f83e0cca0587e228f538882b2416fa",
+    "semantic_hash": "03f83e0cca0587e228f538882b2416fa"
+  },
+  "heritage-cbr.bak.20260713-1110/start.sh": {
+    "mtime": 1783949101.5773904,
+    "ast_hash": "e7b63819daad51de024abf1da841c869",
+    "semantic_hash": "e7b63819daad51de024abf1da841c869"
+  },
+  "heritage-cbr.bak.20260713-1110/web/app.py": {
+    "mtime": 1783949101.5673027,
+    "ast_hash": "aba4f9a81bfc08c58221b481fd17aa22",
+    "semantic_hash": "aba4f9a81bfc08c58221b481fd17aa22"
+  },
+  "heritage-cbr.bak.20260713-2211/api/audit/__init__.py": {
+    "mtime": 1783951872.4698696,
+    "ast_hash": "64aca7c2e2086b0d965393b98261bdf0",
+    "semantic_hash": "64aca7c2e2086b0d965393b98261bdf0"
+  },
+  "heritage-cbr.bak.20260713-2211/api/audit/audit_logger.py": {
+    "mtime": 1783951872.4702036,
+    "ast_hash": "167387ad5533461bbb672c485d1b2460",
+    "semantic_hash": "167387ad5533461bbb672c485d1b2460"
+  },
+  "heritage-cbr.bak.20260713-2211/api/audit/decorators.py": {
+    "mtime": 1783951872.4708176,
+    "ast_hash": "181ffb030c7cfd674e79f496a5053fb7",
+    "semantic_hash": "181ffb030c7cfd674e79f496a5053fb7"
+  },
+  "heritage-cbr.bak.20260713-2211/api/audit/permissions.py": {
+    "mtime": 1783951872.470506,
+    "ast_hash": "d21ed900c25b00ce2b1fec9c79e4b3d4",
+    "semantic_hash": "d21ed900c25b00ce2b1fec9c79e4b3d4"
+  },
+  "heritage-cbr.bak.20260713-2211/api/cbr_engine.py": {
+    "mtime": 1783951872.471225,
+    "ast_hash": "2649973ba2b727bf9cee8a2d02444e72",
+    "semantic_hash": "2649973ba2b727bf9cee8a2d02444e72"
+  },
+  "heritage-cbr.bak.20260713-2211/api/cbr_gis_bridge.py": {
+    "mtime": 1783951872.4674315,
+    "ast_hash": "8b2735c9610729a98196aba3c5c883bb",
+    "semantic_hash": "8b2735c9610729a98196aba3c5c883bb"
+  },
+  "heritage-cbr.bak.20260713-2211/api/core/__init__.py": {
+    "mtime": 1783951872.4661193,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "heritage-cbr.bak.20260713-2211/api/core/adaptation_mapper.py": {
+    "mtime": 1783951872.4659503,
+    "ast_hash": "be0ffe8ac9008ec1a5db59d03bbb7176",
+    "semantic_hash": "be0ffe8ac9008ec1a5db59d03bbb7176"
+  },
+  "heritage-cbr.bak.20260713-2211/api/core/revision_engine.py": {
+    "mtime": 1783951872.4653656,
+    "ast_hash": "aeb21eb42bde122e7d57f4440e6b083b",
+    "semantic_hash": "aeb21eb42bde122e7d57f4440e6b083b"
+  },
+  "heritage-cbr.bak.20260713-2211/api/main.py": {
+    "mtime": 1783951872.4719968,
+    "ast_hash": "3070efa61c1f3c569a68e7b71dee7559",
+    "semantic_hash": "3070efa61c1f3c569a68e7b71dee7559"
+  },
+  "heritage-cbr.bak.20260713-2211/api/similarity_config.py": {
+    "mtime": 1783951872.4715204,
+    "ast_hash": "0a03437c6a5235ea7aa5205708e6a0d0",
+    "semantic_hash": "0a03437c6a5235ea7aa5205708e6a0d0"
+  },
+  "heritage-cbr.bak.20260713-2211/api/strategy/__init__.py": {
+    "mtime": 1783951872.472594,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "heritage-cbr.bak.20260713-2211/api/strategy/case_freshness.py": {
+    "mtime": 1783951872.472941,
+    "ast_hash": "25ba05837a1ae034bf564570f68c16ae",
+    "semantic_hash": "25ba05837a1ae034bf564570f68c16ae"
+  },
+  "heritage-cbr.bak.20260713-2211/api/strategy/cold_start.py": {
+    "mtime": 1783951872.4732718,
+    "ast_hash": "6ca597686955b02f231c72c588557962",
+    "semantic_hash": "6ca597686955b02f231c72c588557962"
+  },
+  "heritage-cbr.bak.20260713-2211/api/test_bridge.py": {
+    "mtime": 1783951872.4723568,
+    "ast_hash": "4fb8c42435fdae47fc4f67da9973da58",
+    "semantic_hash": "4fb8c42435fdae47fc4f67da9973da58"
+  },
+  "heritage-cbr.bak.20260713-2211/db/init/01_schema.sql": {
+    "mtime": 1783951872.4643376,
+    "ast_hash": "6acc9deb62f5e1a1d8e2759afc571b82",
+    "semantic_hash": "6acc9deb62f5e1a1d8e2759afc571b82"
+  },
+  "heritage-cbr.bak.20260713-2211/db/init/02_audit_log.sql": {
+    "mtime": 1783951872.4635494,
+    "ast_hash": "e38baf3b05f1322e7c1ed53fcd4ddcf1",
+    "semantic_hash": "e38baf3b05f1322e7c1ed53fcd4ddcf1"
+  },
+  "heritage-cbr.bak.20260713-2211/db/init/02_seed_cases.sql": {
+    "mtime": 1783951872.4628885,
+    "ast_hash": "533a1cc79757b95c2b92e2f4d4754b8d",
+    "semantic_hash": "533a1cc79757b95c2b92e2f4d4754b8d"
+  },
+  "heritage-cbr.bak.20260713-2211/db/init/03_case_quality_fields.sql": {
+    "mtime": 1783951872.463206,
+    "ast_hash": "7ad5745a35d84fb415adb7eed8da6076",
+    "semantic_hash": "7ad5745a35d84fb415adb7eed8da6076"
+  },
+  "heritage-cbr.bak.20260713-2211/db/init/04_seed_quality_data.sql": {
+    "mtime": 1783951872.4639435,
+    "ast_hash": "43ba482bfdbd777210bf9bc44dba2463",
+    "semantic_hash": "43ba482bfdbd777210bf9bc44dba2463"
+  },
+  "heritage-cbr.bak.20260713-2211/qgis-plugin/heritage_cbr/__init__.py": {
+    "mtime": 1783951872.4617496,
+    "ast_hash": "632743fc627531363b9ee090b527d6e0",
+    "semantic_hash": "632743fc627531363b9ee090b527d6e0"
+  },
+  "heritage-cbr.bak.20260713-2211/qgis-plugin/heritage_cbr/main_plugin.py": {
+    "mtime": 1783951872.462059,
+    "ast_hash": "03f83e0cca0587e228f538882b2416fa",
+    "semantic_hash": "03f83e0cca0587e228f538882b2416fa"
+  },
+  "heritage-cbr.bak.20260713-2211/start.sh": {
+    "mtime": 1783951872.473713,
+    "ast_hash": "e7b63819daad51de024abf1da841c869",
+    "semantic_hash": "e7b63819daad51de024abf1da841c869"
+  },
+  "heritage-cbr.bak.20260713-2211/web/app.py": {
+    "mtime": 1783951872.4606993,
+    "ast_hash": "aba4f9a81bfc08c58221b481fd17aa22",
+    "semantic_hash": "aba4f9a81bfc08c58221b481fd17aa22"
+  },
+  "heritage-cbr.bak.20260713-2255/api/adoption_tracker.py": {
+    "mtime": 1783954518.8490894,
+    "ast_hash": "d9d6deb68c3cb9c2c3dc9a7fee7ef4e8",
+    "semantic_hash": "d9d6deb68c3cb9c2c3dc9a7fee7ef4e8"
+  },
+  "heritage-cbr.bak.20260713-2255/api/audit/__init__.py": {
+    "mtime": 1783954518.849639,
+    "ast_hash": "64aca7c2e2086b0d965393b98261bdf0",
+    "semantic_hash": "64aca7c2e2086b0d965393b98261bdf0"
+  },
+  "heritage-cbr.bak.20260713-2255/api/audit/audit_logger.py": {
+    "mtime": 1783954518.8499498,
+    "ast_hash": "167387ad5533461bbb672c485d1b2460",
+    "semantic_hash": "167387ad5533461bbb672c485d1b2460"
+  },
+  "heritage-cbr.bak.20260713-2255/api/audit/decorators.py": {
+    "mtime": 1783954518.8507416,
+    "ast_hash": "181ffb030c7cfd674e79f496a5053fb7",
+    "semantic_hash": "181ffb030c7cfd674e79f496a5053fb7"
+  },
+  "heritage-cbr.bak.20260713-2255/api/audit/permissions.py": {
+    "mtime": 1783954518.8502946,
+    "ast_hash": "d21ed900c25b00ce2b1fec9c79e4b3d4",
+    "semantic_hash": "d21ed900c25b00ce2b1fec9c79e4b3d4"
+  },
+  "heritage-cbr.bak.20260713-2255/api/cbr_engine.py": {
+    "mtime": 1783954518.8511364,
+    "ast_hash": "2649973ba2b727bf9cee8a2d02444e72",
+    "semantic_hash": "2649973ba2b727bf9cee8a2d02444e72"
+  },
+  "heritage-cbr.bak.20260713-2255/api/cbr_gis_bridge.py": {
+    "mtime": 1783954518.846819,
+    "ast_hash": "8b2735c9610729a98196aba3c5c883bb",
+    "semantic_hash": "8b2735c9610729a98196aba3c5c883bb"
+  },
+  "heritage-cbr.bak.20260713-2255/api/core/__init__.py": {
+    "mtime": 1783954518.8454988,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "heritage-cbr.bak.20260713-2255/api/core/adaptation_mapper.py": {
+    "mtime": 1783954518.8453615,
+    "ast_hash": "be0ffe8ac9008ec1a5db59d03bbb7176",
+    "semantic_hash": "be0ffe8ac9008ec1a5db59d03bbb7176"
+  },
+  "heritage-cbr.bak.20260713-2255/api/core/revision_engine.py": {
+    "mtime": 1783954518.8449345,
+    "ast_hash": "aeb21eb42bde122e7d57f4440e6b083b",
+    "semantic_hash": "aeb21eb42bde122e7d57f4440e6b083b"
+  },
+  "heritage-cbr.bak.20260713-2255/api/main.py": {
+    "mtime": 1783954518.8522034,
+    "ast_hash": "b9b1cfa358454f002c89dca04182a1cd",
+    "semantic_hash": "b9b1cfa358454f002c89dca04182a1cd"
+  },
+  "heritage-cbr.bak.20260713-2255/api/similarity_config.py": {
+    "mtime": 1783954518.8520103,
+    "ast_hash": "c83216cdbe8fda16488985321c743967",
+    "semantic_hash": "c83216cdbe8fda16488985321c743967"
+  },
+  "heritage-cbr.bak.20260713-2255/api/strategy/__init__.py": {
+    "mtime": 1783954518.8529668,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "heritage-cbr.bak.20260713-2255/api/strategy/case_freshness.py": {
+    "mtime": 1783954518.853377,
+    "ast_hash": "25ba05837a1ae034bf564570f68c16ae",
+    "semantic_hash": "25ba05837a1ae034bf564570f68c16ae"
+  },
+  "heritage-cbr.bak.20260713-2255/api/strategy/cold_start.py": {
+    "mtime": 1783954518.8539033,
+    "ast_hash": "6ca597686955b02f231c72c588557962",
+    "semantic_hash": "6ca597686955b02f231c72c588557962"
+  },
+  "heritage-cbr.bak.20260713-2255/api/sub_item_retrieval.py": {
+    "mtime": 1783954518.8515694,
+    "ast_hash": "0ac88b1bed2cce149025e5399842c0b3",
+    "semantic_hash": "0ac88b1bed2cce149025e5399842c0b3"
+  },
+  "heritage-cbr.bak.20260713-2255/api/test_bridge.py": {
+    "mtime": 1783954518.85263,
+    "ast_hash": "4fb8c42435fdae47fc4f67da9973da58",
+    "semantic_hash": "4fb8c42435fdae47fc4f67da9973da58"
+  },
+  "heritage-cbr.bak.20260713-2255/db/init/01_schema.sql": {
+    "mtime": 1783954518.8428876,
+    "ast_hash": "6acc9deb62f5e1a1d8e2759afc571b82",
+    "semantic_hash": "6acc9deb62f5e1a1d8e2759afc571b82"
+  },
+  "heritage-cbr.bak.20260713-2255/db/init/02_audit_log.sql": {
+    "mtime": 1783954518.8423219,
+    "ast_hash": "e38baf3b05f1322e7c1ed53fcd4ddcf1",
+    "semantic_hash": "e38baf3b05f1322e7c1ed53fcd4ddcf1"
+  },
+  "heritage-cbr.bak.20260713-2255/db/init/02_seed_cases.sql": {
+    "mtime": 1783954518.8418932,
+    "ast_hash": "533a1cc79757b95c2b92e2f4d4754b8d",
+    "semantic_hash": "533a1cc79757b95c2b92e2f4d4754b8d"
+  },
+  "heritage-cbr.bak.20260713-2255/db/init/03_case_quality_fields.sql": {
+    "mtime": 1783954518.8421404,
+    "ast_hash": "7ad5745a35d84fb415adb7eed8da6076",
+    "semantic_hash": "7ad5745a35d84fb415adb7eed8da6076"
+  },
+  "heritage-cbr.bak.20260713-2255/db/init/04_seed_quality_data.sql": {
+    "mtime": 1783954518.8424914,
+    "ast_hash": "43ba482bfdbd777210bf9bc44dba2463",
+    "semantic_hash": "43ba482bfdbd777210bf9bc44dba2463"
+  },
+  "heritage-cbr.bak.20260713-2255/db/init/05_sub_items.sql": {
+    "mtime": 1783954518.8432028,
+    "ast_hash": "d6b0a26db24f68aaffb26d9837051fc0",
+    "semantic_hash": "d6b0a26db24f68aaffb26d9837051fc0"
+  },
+  "heritage-cbr.bak.20260713-2255/db/init/06_adoption_events.sql": {
+    "mtime": 1783954518.8434098,
+    "ast_hash": "efa916eed1cbfbe511d0592f8bb8d224",
+    "semantic_hash": "efa916eed1cbfbe511d0592f8bb8d224"
+  },
+  "heritage-cbr.bak.20260713-2255/qgis-plugin/heritage_cbr/__init__.py": {
+    "mtime": 1783954518.8403962,
+    "ast_hash": "632743fc627531363b9ee090b527d6e0",
+    "semantic_hash": "632743fc627531363b9ee090b527d6e0"
+  },
+  "heritage-cbr.bak.20260713-2255/qgis-plugin/heritage_cbr/main_plugin.py": {
+    "mtime": 1783954518.8409514,
+    "ast_hash": "03f83e0cca0587e228f538882b2416fa",
+    "semantic_hash": "03f83e0cca0587e228f538882b2416fa"
+  },
+  "heritage-cbr.bak.20260713-2255/start.sh": {
+    "mtime": 1783954518.8542764,
+    "ast_hash": "e7b63819daad51de024abf1da841c869",
+    "semantic_hash": "e7b63819daad51de024abf1da841c869"
+  },
+  "heritage-cbr.bak.20260713-2255/web/app.py": {
+    "mtime": 1783954518.8390152,
+    "ast_hash": "55ce19520364d08e7c201e7c11730275",
+    "semantic_hash": "55ce19520364d08e7c201e7c11730275"
+  },
+  "heritage-cbr.bak.20260714-1203/api/adoption_tracker.py": {
+    "mtime": 1784001785.644699,
+    "ast_hash": "d9d6deb68c3cb9c2c3dc9a7fee7ef4e8",
+    "semantic_hash": "d9d6deb68c3cb9c2c3dc9a7fee7ef4e8"
+  },
+  "heritage-cbr.bak.20260714-1203/api/audit/__init__.py": {
+    "mtime": 1784001785.6454139,
+    "ast_hash": "64aca7c2e2086b0d965393b98261bdf0",
+    "semantic_hash": "64aca7c2e2086b0d965393b98261bdf0"
+  },
+  "heritage-cbr.bak.20260714-1203/api/audit/audit_logger.py": {
+    "mtime": 1784001785.6458848,
+    "ast_hash": "167387ad5533461bbb672c485d1b2460",
+    "semantic_hash": "167387ad5533461bbb672c485d1b2460"
+  },
+  "heritage-cbr.bak.20260714-1203/api/audit/decorators.py": {
+    "mtime": 1784001785.6466808,
+    "ast_hash": "181ffb030c7cfd674e79f496a5053fb7",
+    "semantic_hash": "181ffb030c7cfd674e79f496a5053fb7"
+  },
+  "heritage-cbr.bak.20260714-1203/api/audit/permissions.py": {
+    "mtime": 1784001785.6462667,
+    "ast_hash": "d21ed900c25b00ce2b1fec9c79e4b3d4",
+    "semantic_hash": "d21ed900c25b00ce2b1fec9c79e4b3d4"
+  },
+  "heritage-cbr.bak.20260714-1203/api/cbr_engine.py": {
+    "mtime": 1784001785.6471148,
+    "ast_hash": "2649973ba2b727bf9cee8a2d02444e72",
+    "semantic_hash": "2649973ba2b727bf9cee8a2d02444e72"
+  },
+  "heritage-cbr.bak.20260714-1203/api/cbr_gis_bridge.py": {
+    "mtime": 1784001785.6422355,
+    "ast_hash": "8b2735c9610729a98196aba3c5c883bb",
+    "semantic_hash": "8b2735c9610729a98196aba3c5c883bb"
+  },
+  "heritage-cbr.bak.20260714-1203/api/core/__init__.py": {
+    "mtime": 1784001785.6408007,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "heritage-cbr.bak.20260714-1203/api/core/adaptation_mapper.py": {
+    "mtime": 1784001785.6406505,
+    "ast_hash": "be0ffe8ac9008ec1a5db59d03bbb7176",
+    "semantic_hash": "be0ffe8ac9008ec1a5db59d03bbb7176"
+  },
+  "heritage-cbr.bak.20260714-1203/api/core/revision_engine.py": {
+    "mtime": 1784001785.6402545,
+    "ast_hash": "aeb21eb42bde122e7d57f4440e6b083b",
+    "semantic_hash": "aeb21eb42bde122e7d57f4440e6b083b"
+  },
+  "heritage-cbr.bak.20260714-1203/api/main.py": {
+    "mtime": 1784001785.6487632,
+    "ast_hash": "b9b1cfa358454f002c89dca04182a1cd",
+    "semantic_hash": "b9b1cfa358454f002c89dca04182a1cd"
+  },
+  "heritage-cbr.bak.20260714-1203/api/similarity_config.py": {
+    "mtime": 1784001785.6479847,
+    "ast_hash": "c83216cdbe8fda16488985321c743967",
+    "semantic_hash": "c83216cdbe8fda16488985321c743967"
+  },
+  "heritage-cbr.bak.20260714-1203/api/strategy/__init__.py": {
+    "mtime": 1784001785.6495178,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "heritage-cbr.bak.20260714-1203/api/strategy/case_freshness.py": {
+    "mtime": 1784001785.649987,
+    "ast_hash": "25ba05837a1ae034bf564570f68c16ae",
+    "semantic_hash": "25ba05837a1ae034bf564570f68c16ae"
+  },
+  "heritage-cbr.bak.20260714-1203/api/strategy/cold_start.py": {
+    "mtime": 1784001785.6504436,
+    "ast_hash": "6ca597686955b02f231c72c588557962",
+    "semantic_hash": "6ca597686955b02f231c72c588557962"
+  },
+  "heritage-cbr.bak.20260714-1203/api/sub_item_retrieval.py": {
+    "mtime": 1784001785.647545,
+    "ast_hash": "0ac88b1bed2cce149025e5399842c0b3",
+    "semantic_hash": "0ac88b1bed2cce149025e5399842c0b3"
+  },
+  "heritage-cbr.bak.20260714-1203/api/test_bridge.py": {
+    "mtime": 1784001785.6491528,
+    "ast_hash": "4fb8c42435fdae47fc4f67da9973da58",
+    "semantic_hash": "4fb8c42435fdae47fc4f67da9973da58"
+  },
+  "heritage-cbr.bak.20260714-1203/db/init/01_schema.sql": {
+    "mtime": 1784001785.6379185,
+    "ast_hash": "6acc9deb62f5e1a1d8e2759afc571b82",
+    "semantic_hash": "6acc9deb62f5e1a1d8e2759afc571b82"
+  },
+  "heritage-cbr.bak.20260714-1203/db/init/02_audit_log.sql": {
+    "mtime": 1784001785.6369884,
+    "ast_hash": "e38baf3b05f1322e7c1ed53fcd4ddcf1",
+    "semantic_hash": "e38baf3b05f1322e7c1ed53fcd4ddcf1"
+  },
+  "heritage-cbr.bak.20260714-1203/db/init/02_seed_cases.sql": {
+    "mtime": 1784001785.635985,
+    "ast_hash": "533a1cc79757b95c2b92e2f4d4754b8d",
+    "semantic_hash": "533a1cc79757b95c2b92e2f4d4754b8d"
+  },
+  "heritage-cbr.bak.20260714-1203/db/init/03_case_quality_fields.sql": {
+    "mtime": 1784001785.6364868,
+    "ast_hash": "7ad5745a35d84fb415adb7eed8da6076",
+    "semantic_hash": "7ad5745a35d84fb415adb7eed8da6076"
+  },
+  "heritage-cbr.bak.20260714-1203/db/init/04_seed_quality_data.sql": {
+    "mtime": 1784001785.6375194,
+    "ast_hash": "43ba482bfdbd777210bf9bc44dba2463",
+    "semantic_hash": "43ba482bfdbd777210bf9bc44dba2463"
+  },
+  "heritage-cbr.bak.20260714-1203/db/init/05_sub_items.sql": {
+    "mtime": 1784001785.6383252,
+    "ast_hash": "d6b0a26db24f68aaffb26d9837051fc0",
+    "semantic_hash": "d6b0a26db24f68aaffb26d9837051fc0"
+  },
+  "heritage-cbr.bak.20260714-1203/db/init/06_adoption_events.sql": {
+    "mtime": 1784001785.6387537,
+    "ast_hash": "efa916eed1cbfbe511d0592f8bb8d224",
+    "semantic_hash": "efa916eed1cbfbe511d0592f8bb8d224"
+  },
+  "heritage-cbr.bak.20260714-1203/qgis-plugin/heritage_cbr/__init__.py": {
+    "mtime": 1784001785.6345713,
+    "ast_hash": "632743fc627531363b9ee090b527d6e0",
+    "semantic_hash": "632743fc627531363b9ee090b527d6e0"
+  },
+  "heritage-cbr.bak.20260714-1203/qgis-plugin/heritage_cbr/main_plugin.py": {
+    "mtime": 1784001785.6351528,
+    "ast_hash": "03f83e0cca0587e228f538882b2416fa",
+    "semantic_hash": "03f83e0cca0587e228f538882b2416fa"
+  },
+  "heritage-cbr.bak.20260714-1203/start.sh": {
+    "mtime": 1784001785.650809,
+    "ast_hash": "e7b63819daad51de024abf1da841c869",
+    "semantic_hash": "e7b63819daad51de024abf1da841c869"
+  },
+  "heritage-cbr.bak.20260714-1203/web/app.py": {
+    "mtime": 1784001785.633381,
+    "ast_hash": "55ce19520364d08e7c201e7c11730275",
+    "semantic_hash": "55ce19520364d08e7c201e7c11730275"
+  },
+  "heritage-cbr/api/adoption_tracker.py": {
+    "mtime": 1783951968.8048356,
+    "ast_hash": "d9d6deb68c3cb9c2c3dc9a7fee7ef4e8",
+    "semantic_hash": "d9d6deb68c3cb9c2c3dc9a7fee7ef4e8"
+  },
+  "heritage-cbr/api/audit/__init__.py": {
+    "mtime": 1783949192.7110043,
+    "ast_hash": "64aca7c2e2086b0d965393b98261bdf0",
+    "semantic_hash": "64aca7c2e2086b0d965393b98261bdf0"
+  },
+  "heritage-cbr/api/audit/audit_logger.py": {
+    "mtime": 1783949622.107643,
+    "ast_hash": "167387ad5533461bbb672c485d1b2460",
+    "semantic_hash": "167387ad5533461bbb672c485d1b2460"
+  },
+  "heritage-cbr/api/audit/decorators.py": {
+    "mtime": 1783949503.6334417,
+    "ast_hash": "181ffb030c7cfd674e79f496a5053fb7",
+    "semantic_hash": "181ffb030c7cfd674e79f496a5053fb7"
+  },
+  "heritage-cbr/api/audit/permissions.py": {
+    "mtime": 1783949181.8644729,
+    "ast_hash": "d21ed900c25b00ce2b1fec9c79e4b3d4",
+    "semantic_hash": "d21ed900c25b00ce2b1fec9c79e4b3d4"
+  },
+  "heritage-cbr/api/cbr_engine.py": {
+    "mtime": 1783948187.2230866,
+    "ast_hash": "2649973ba2b727bf9cee8a2d02444e72",
+    "semantic_hash": "2649973ba2b727bf9cee8a2d02444e72"
+  },
+  "heritage-cbr/api/cbr_gis_bridge.py": {
+    "mtime": 1783875964.7494404,
+    "ast_hash": "8b2735c9610729a98196aba3c5c883bb",
+    "semantic_hash": "8b2735c9610729a98196aba3c5c883bb"
+  },
+  "heritage-cbr/api/core/__init__.py": {
+    "mtime": 1783948157.38653,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "heritage-cbr/api/core/adaptation_mapper.py": {
+    "mtime": 1783948140.089683,
+    "ast_hash": "be0ffe8ac9008ec1a5db59d03bbb7176",
+    "semantic_hash": "be0ffe8ac9008ec1a5db59d03bbb7176"
+  },
+  "heritage-cbr/api/core/revision_engine.py": {
+    "mtime": 1783948148.7265875,
+    "ast_hash": "aeb21eb42bde122e7d57f4440e6b083b",
+    "semantic_hash": "aeb21eb42bde122e7d57f4440e6b083b"
+  },
+  "heritage-cbr/api/main.py": {
+    "mtime": 1783952167.9390457,
+    "ast_hash": "b9b1cfa358454f002c89dca04182a1cd",
+    "semantic_hash": "b9b1cfa358454f002c89dca04182a1cd"
+  },
+  "heritage-cbr/api/similarity_config.py": {
+    "mtime": 1783951976.4029841,
+    "ast_hash": "c83216cdbe8fda16488985321c743967",
+    "semantic_hash": "c83216cdbe8fda16488985321c743967"
+  },
+  "heritage-cbr/api/strategy/__init__.py": {
+    "mtime": 1783948085.206254,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "heritage-cbr/api/strategy/case_freshness.py": {
+    "mtime": 1783948092.811434,
+    "ast_hash": "25ba05837a1ae034bf564570f68c16ae",
+    "semantic_hash": "25ba05837a1ae034bf564570f68c16ae"
+  },
+  "heritage-cbr/api/strategy/cold_start.py": {
+    "mtime": 1783948412.4585967,
+    "ast_hash": "6ca597686955b02f231c72c588557962",
+    "semantic_hash": "6ca597686955b02f231c72c588557962"
+  },
+  "heritage-cbr/api/sub_item_retrieval.py": {
+    "mtime": 1783951956.7636168,
+    "ast_hash": "0ac88b1bed2cce149025e5399842c0b3",
+    "semantic_hash": "0ac88b1bed2cce149025e5399842c0b3"
+  },
+  "heritage-cbr/api/test_bridge.py": {
+    "mtime": 1783789290.284184,
+    "ast_hash": "4fb8c42435fdae47fc4f67da9973da58",
+    "semantic_hash": "4fb8c42435fdae47fc4f67da9973da58"
+  },
+  "heritage-cbr/db/init/01_schema.sql": {
+    "mtime": 1783875885.114444,
+    "ast_hash": "6acc9deb62f5e1a1d8e2759afc571b82",
+    "semantic_hash": "6acc9deb62f5e1a1d8e2759afc571b82"
+  },
+  "heritage-cbr/db/init/02_audit_log.sql": {
+    "mtime": 1783949126.8422909,
+    "ast_hash": "e38baf3b05f1322e7c1ed53fcd4ddcf1",
+    "semantic_hash": "e38baf3b05f1322e7c1ed53fcd4ddcf1"
+  },
+  "heritage-cbr/db/init/02_seed_cases.sql": {
+    "mtime": 1783792191.7520547,
+    "ast_hash": "533a1cc79757b95c2b92e2f4d4754b8d",
+    "semantic_hash": "533a1cc79757b95c2b92e2f4d4754b8d"
+  },
+  "heritage-cbr/db/init/03_case_quality_fields.sql": {
+    "mtime": 1783949128.6660984,
+    "ast_hash": "7ad5745a35d84fb415adb7eed8da6076",
+    "semantic_hash": "7ad5745a35d84fb415adb7eed8da6076"
+  },
+  "heritage-cbr/db/init/04_seed_quality_data.sql": {
+    "mtime": 1783949304.2729394,
+    "ast_hash": "43ba482bfdbd777210bf9bc44dba2463",
+    "semantic_hash": "43ba482bfdbd777210bf9bc44dba2463"
+  },
+  "heritage-cbr/db/init/05_sub_items.sql": {
+    "mtime": 1783951906.3662362,
+    "ast_hash": "d6b0a26db24f68aaffb26d9837051fc0",
+    "semantic_hash": "d6b0a26db24f68aaffb26d9837051fc0"
+  },
+  "heritage-cbr/db/init/06_adoption_events.sql": {
+    "mtime": 1783951912.3394876,
+    "ast_hash": "efa916eed1cbfbe511d0592f8bb8d224",
+    "semantic_hash": "efa916eed1cbfbe511d0592f8bb8d224"
+  },
+  "heritage-cbr/qgis-plugin/heritage_cbr/__init__.py": {
+    "mtime": 1783789355.8465436,
+    "ast_hash": "632743fc627531363b9ee090b527d6e0",
+    "semantic_hash": "632743fc627531363b9ee090b527d6e0"
+  },
+  "heritage-cbr/qgis-plugin/heritage_cbr/main_plugin.py": {
+    "mtime": 1783789376.0971816,
+    "ast_hash": "03f83e0cca0587e228f538882b2416fa",
+    "semantic_hash": "03f83e0cca0587e228f538882b2416fa"
+  },
+  "heritage-cbr/start.sh": {
+    "mtime": 1783875896.5214994,
+    "ast_hash": "e7b63819daad51de024abf1da841c869",
+    "semantic_hash": "e7b63819daad51de024abf1da841c869"
+  },
+  "heritage-cbr/web/app.py": {
+    "mtime": 1783952128.277589,
+    "ast_hash": "55ce19520364d08e7c201e7c11730275",
+    "semantic_hash": "55ce19520364d08e7c201e7c11730275"
+  }
+}

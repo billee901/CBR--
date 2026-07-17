@@ -1,0 +1,11 @@
+[general]
+name=HeritagePlan CBR
+description=文物保护规划案例推理检索
+version=0.1
+qgisMinimumVersion=3.16
+author=HeritagePlan Team
+classifier=plugins
+icon=icon.png
+experimental=False
+
+[dependencies]

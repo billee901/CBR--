@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  db:
+    build:
+      context: ../db
+      dockerfile: Dockerfile
+    container_name: heritage-db
+    environment:
+      POSTGRES_DB: heritage_cbr
+      POSTGRES_USER: cbr
+      POSTGRES_PASSWORD: cbr_dev_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ../db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cbr"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    container_name: heritage-api
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://cbr:cbr_dev_2026@db:5432/heritage_cbr
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: heritage_cbr
+      DB_USER: cbr
+      DB_PASSWORD: cbr_dev_2026
+
+  web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+    container_name: heritage-web
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    environment:
+      CBR_API_URL: http://api:8000
+
+volumes:
+  pg_data:
