@@ -1,6 +1,73 @@
 CBR + GIS 智慧城市规划辅助决策系统
-详细系统设计文档（V1.7）—— 以城市文物保护为主要案例内容
+详细系统设计文档（V1.9）—— 以城市文物保护为主要案例内容
 更新说明：根据您的要求，本系统将重点围绕“城市文物保护”构建案例库与推理逻辑。系统将文物保护与智慧城市规划深度融合，强调“数实耦合”背景下如何通过数字技术实现文物活化利用、保护与城市更新协调发展，同时融入数字地租、人本思想等理念。
+
+---
+
+## V1.8 修订：MVP 收敛与文档对齐（权威说明）
+
+> 本系统在 V1.6 之后已按《整改 Plan —— MVP 收敛》完成代码整改，从"PostGIS + pgvector + GeoServer + QGIS + CBRkit + LLM 主链路"的重度架构，收敛为"普通 PostgreSQL + JSONB 几何 + Shapely/geopy + Streamlit/Folium"的轻量 MVP。本文档 V1.0–V1.6 中多处描述与当前代码（`heritage-cbr/`）已背离。本节为**权威对齐说明**，正文相关章节均标注 [MVP]（当前已实现）或 [远期]（已裁剪 / 待引入）。如本节与正文数值冲突，以本节为准。
+
+### V1.8.1 架构收敛对照
+
+| 维度 | 文档原描述（V1.0–V1.6） | 代码现状（V1.8 / heritage-cbr） | 处置 |
+|------|------------------------|-------------------------------|------|
+| 存储引擎 | PostgreSQL + PostGIS + pgvector；几何用 GEOGRAPHY，语义用 vector(1024) | 普通 PostgreSQL；几何以 JSONB 存 GeoJSON；中心用 center_lon/center_lat 双精度列 | 已裁剪 PostGIS / pgvector |
+| CBR 引擎 | CBRkit（`sim.custom` 注册相似度） | 手写可配置相似度（`cbr_engine.retrieve_two_stage`） | 已移除 cbrkit |
+| 语义相似度 | BGE / E5 文本嵌入 + 余弦 | 主挑战列表 Jaccard（无嵌入） | 已裁剪 embedding，列为远期增强 |
+| 空间算子 | PostGIS ST_DWithin（粗筛）+ Shapely（精算） | 全程 Shapely / geopy；中心距离用 geopy，粗筛用 geopy 50km | 一致（算子层），去 PostGIS |
+| 展示层 | Streamlit + Folium + GeoServer + QGIS 插件 | Streamlit + Folium | 已裁剪 GeoServer；QGIS 插件降为可选增强 |
+| LLM | 核心：NL→查询、embedding、方案生成、解释、抽取 | 已移出 MVP 主链路 | 列为远期 UX，先于 Function Calling |
+
+### V1.8.2 关键参数更正（权威值）
+
+维度权重（覆盖 §1.2、§6.3.1 原值；原 spatial=0.30 已下调）：
+
+- `attr` = 0.30 ｜ `semantic` = 0.30 ｜ `spatial` = 0.15 ｜ `heritage` = 0.25（求和为 1，定义在 `api/similarity_config.py` 的 `DIM_WEIGHTS`）
+
+空间子权重（覆盖 §6.3.1(4) 原 0.5 / 0.3 / 0.2，定义在 `SPATIAL_SUB_WEIGHTS`）：
+
+- 距离衰减 0.40 ｜ 多边形交并比 0.35 ｜ 缓冲区交并比 0.25
+- 高斯衰减 σ 默认 5000m；`SPATIAL_SIGMA_MODE="auto"` 时按案例库中位质心间距归一化，避免跨域候选阶跃为 0
+
+检索算法（覆盖 §6.3.1(3) 原 CBRkit 描述，定义在 `cbr_engine.retrieve_two_stage`）：
+
+- 阶段一（候选生成）：类型群组匹配（`TYPE_GROUPS`）+ geopy 空间粗筛（≤50km）；跨群组且无同组关系者直接出局
+- 阶段二（精排）：桶内按可配置混合相似度排序，返回 Top-K 及 `similarity_breakdown`（四维度分解）；可选乘 freshness 系数
+
+四维度算法（覆盖 §1.3 / §6.3.1(4) 原 embedding 描述）：
+
+- `attr`：遗产类型相等 +0.5、保护等级相等 +0.5（当前无数值特征）
+- `semantic`：主挑战列表 Jaccard
+- `spatial`：geopy 距离高斯衰减 + Shapely Polygon Jaccard + 缓冲区交并比
+- `heritage`：活化利用策略 Jaccard + 社区返还比例接近度
+
+### V1.8.3 MVP 边界（权威）
+
+- 存储：普通 PostgreSQL，几何以 JSONB 存 GeoJSON，无 PostGIS / pgvector
+- 检索：全遍历 + 内存混合相似度 + 分类型两阶段候选生成；案例规模 50–500，毫秒级，无需任何索引 / 向量库
+- 相似度：四维度权重均可在 `similarity_config.py` 调参；语义用 Jaccard，不引嵌入模型
+- 展示：Streamlit + Folium；无 GeoServer / QGIS / CBRkit / LLM
+- 明确不含：PostGIS、pgvector、GeoServer、QGIS 插件、CBRkit、LLM 主链路
+
+远期增强引入阈值见《整改 Plan》§三（PostGIS / pgvector+BGE / GeoServer-QGIS / CBRkit / LLM / C×W 各有明确触发条件，避免早产设计）。
+
+### V1.8.4 代码已具备、文档原未描述的能力（Tier 1 / Tier 2）
+
+代码除检索外，已实现一批原文档未覆盖的工程能力，正式专章见 **§14 Tier 1 / Tier 2 工程能力详解**：
+
+- 冷启动判定（`strategy/cold_start` + `HeritageColdStartManager`）：覆盖度不足时自动降级检索模式
+- 案例新鲜度衰减（`strategy/case_freshness`，`ENABLE_FRESHNESS_DECAY`）：阶段二对候选乘 time × adoption × quality 系数
+- 改编器（`ENABLE_ADAPTATION`，`/adapt`）：Reuse 阶段参数比例改编
+- 修订校验（`ENABLE_REVISION`，`/revise`）：Revise 阶段规则验证与自动修正
+- 审计（`audit/`，链式哈希 + append-only）、权限检查、检索计数、子条目检索（`sub_item_retrieval.py`，`/sub-items/retrieve`）、采纳追踪（`adoption_tracker.py`，`/adoption/record`、`/adoption/stats`）
+
+### V1.8.5 §13 公式落地状态与字段对齐提示
+
+- §13 的 `New_Ratio` / C×W / `quality_score` 三套公式已具备**可执行形式 + 输入字段 + 标定样本**，并已在 V1.9 落成真实模块 `api/adaptation_rules.py`、`api/revise_evaluator.py`、`api/quality_scorer.py`，对外端点见 §13.4，单测见 `api/test_formulas.py`。
+- 字段名对齐：`case_json.data_vitality`、`case_json.completion_year`、`case_json.area_m2`、`community_return_ratio` 中，`area_m2`、`community_return_ratio` 已在种子数据 / 模板出现；`data_vitality`、`completion_year` 需在案例模板（§3 / §9）补充或允许为空，否则 `quality_score` 的 `C_freshness` 与 `New_Ratio` 的 `D_hist` 无数据可取。
+
+---
 
 1. 系统概述
 系统名称：HeritagePlan CBR（文物智慧规划案例推理系统）
@@ -63,7 +130,10 @@ JSON复制{
     "metrics": {
       "protection_effectiveness": "number",   // 保护完好率
       "visitor_increase": "number",
-      "community_return_ratio": "number",     // 社区收益比例（如数字地租返还）
+      "area_m2": "number",                    // 规模（m²），§13.3 C_data 前提
+      "community_return_ratio": "number",     // 社区收益比例（数字地租返还），§13.1 Base_Ratio
+      "data_vitality": "number",              // 数据活力指数 D，§13.1 New_Ratio 的 D_hist
+      "completion_year": "number",            // 完成年份，§13.3 C_freshness
       "economic_social_balance": "string"
     },
     "success": true/false,
@@ -161,10 +231,12 @@ GIS与CBR结合已有成熟技术路线（GeoPandas + 向量检索）。
 $$\text{Total\_Sim} = w_1 \cdot \text{Attr\_Sim} + w_2 \cdot \text{Semantic\_Sim} + w_3 \cdot \text{Spatial\_Sim} + w_4 \cdot \text{Heritage\_Sim}$$
 推荐默认权重（可用户/项目调整）：
 
-Attr_Sim（属性）：0.25
-Semantic_Sim（语义）：0.25
-Spatial_Sim（空间）：0.30（GIS核心权重较高）
-Heritage_Sim（文物保护专属）：0.20
+Attr_Sim（属性）：0.30
+Semantic_Sim（语义）：0.30
+Spatial_Sim（空间）：0.15（跨城稀疏案例库下已下调，避免遮蔽 attr / semantic / heritage）
+Heritage_Sim（文物保护专属）：0.25
+
+> 注：以上为 V1.8 MVP 收敛后的权威权重（定义在 `api/similarity_config.py` 的 `DIM_WEIGHTS`），详见文末 V1.8 修订。旧版 spatial=0.30 已下调至 0.15。
 
 1.3 各维度详细算法
 （1）属性相似度（Attr_Sim）
@@ -354,7 +426,7 @@ CBR 的"智能"首先体现在检索。本质是一个**带语义的 k-近邻（
 
 **(1) 相似度函数设计**——这是 CBR 的"算法心脏"
 
-本系统采用 §1.2 的混合相似度：
+本系统采用 §1.2 的混合相似度（V1.8 收敛后权重为 attr 0.30 / semantic 0.30 / spatial 0.15 / heritage 0.25，详见 V1.8 修订；旧版 spatial=0.30 已下调）：
 $$\text{Total\_Sim} = w_1 \cdot \text{Attr} + w_2 \cdot \text{Semantic} + w_3 \cdot \text{Spatial} + w_4 \cdot \text{Heritage}$$
 
 各类相似度的底层算法：
@@ -398,13 +470,14 @@ Step 3 重排（O(7)，用户偏好注入）
 
 **为什么分层？** 粗筛把 10 万级案例库压到百级，精算只对百级计算昂贵的语义+空间相似度，整体复杂度从 $O(n \cdot d)$ 降到 $O(n + |CB'| \cdot d)$。
 
-**(4) 相似度函数 Python 实现示例**（基于 CBRkit 风格）：
+**(4) 相似度函数 Python 实现示例**（说明性伪代码；MVP 实际实现见 `api/cbr_engine.py` 与 `api/cbr_gis_bridge.py`，权重以 V1.8 为准）：
 
 ```python
 def heritage_similarity(new_case, candidate, weights=None):
     """文物保护专属混合相似度函数"""
     if weights is None:
-        weights = {"attr": 0.25, "semantic": 0.25, "spatial": 0.30, "heritage": 0.20}
+        # V1.8 收敛后权威权重：attr 0.30 / semantic 0.30 / spatial 0.15 / heritage 0.25
+        weights = {"attr": 0.30, "semantic": 0.30, "spatial": 0.15, "heritage": 0.25}
 
     # 1. 属性相似度（类别特征 Jaccard + 数值特征标准化欧氏）
     attr_sim = attribute_similarity(new_case['problem'], candidate['problem'])
@@ -455,8 +528,8 @@ def gis_spatial_similarity(gis_a, gis_b, sigma=5000):
     buf_overlap = min(gis_a['buffer_zone_m'], gis_b['buffer_zone_m']) / \
                   max(gis_a['buffer_zone_m'], gis_b['buffer_zone_m'])
 
-    # 加权合成
-    return 0.5 * dist_score + 0.3 * jaccard + 0.2 * buf_overlap
+    # 加权合成（V1.8 收敛后子权重：距离 0.40 / 多边形 0.35 / 缓冲区 0.25，见 SPATIAL_SUB_WEIGHTS）
+    return 0.4 * dist_score + 0.35 * jaccard + 0.25 * buf_overlap
 ```
 
 #### 6.3.2 改编算法（Reuse & Revise）
@@ -589,9 +662,9 @@ Retain 决定系统的"学习能力"：
 
 #### 第二层：检索层——空间相似度是检索的核心维度
 
-§6.3.1 的混合相似度公式中，**空间相似度权重最高（0.30）**：
+§6.3.1 的混合相似度公式中（V1.8 收敛后），**属性与语义权重最高（各 0.30），空间权重已下调至 0.15**：
 
-$$\text{Total\_Sim} = 0.25 \cdot \text{Attr} + 0.25 \cdot \text{Semantic} + \mathbf{0.30 \cdot \text{Spatial}} + 0.20 \cdot \text{Heritage}$$
+$$\text{Total\_Sim} = \mathbf{0.30 \cdot \text{Attr}} + \mathbf{0.30 \cdot \text{Semantic}} + 0.15 \cdot \text{Spatial} + \mathbf{0.25 \cdot \text{Heritage}}$$
 
 空间相似度的三个子维度都依赖 GIS 算子（见 §6.3.1(4) 的 `gis_spatial_similarity` 函数）：
 
@@ -670,7 +743,9 @@ $$\text{Total\_Sim} = 0.25 \cdot \text{Attr} + 0.25 \cdot \text{Semantic} + \mat
 
 ---
 
-## 7. 开源 CBR 框架推荐与选型（2026）
+## 7. 开源 CBR 框架推荐与选型（2026）  [远期]
+
+> **MVP 收敛状态**：本章推荐的 CBRkit 已在 MVP 中移除（`api/requirements.txt` 已删除 `cbrkit`）。MVP 采用手写可配置相似度（`cbr_engine.retrieve_two_stage`）。CBRkit 列为远期增强，引入前置见《整改 Plan》§三。以下保留原选型调研供远期参考。
 
 > 以下为 GitHub 上活跃度较高、文档较完善的开源 CBR 框架，按推荐优先级排序。CBR 不像 LLM 那样热门，但社区仍在持续维护，尤其适合结构化决策、领域知识积累的应用。
 
@@ -718,7 +793,9 @@ $$\text{Total\_Sim} = 0.25 \cdot \text{Attr} + 0.25 \cdot \text{Semantic} + \mat
 
 ---
 
-## 8. 基于 CBRkit 的实施路线图（6 阶段）
+## 8. 基于 CBRkit 的实施路线图（6 阶段）  [远期]
+
+> **MVP 收敛状态**：本路线图依赖 CBRkit，已在 MVP 中移除。MVP 实际落地见 `heritage-cbr/`（普通 PostgreSQL + JSONB + Shapely/geopy + Streamlit/Folium）。本路线图保留为远期参考，待 CBRkit 重新评估引入时再启用（见《整改 Plan》§三）。
 
 ### 阶段 1：环境准备与框架搭建（1-2 周）
 
@@ -794,6 +871,13 @@ smartplan_cbr/
   "case_name": "北京798艺术区工业遗产活化项目",
   "timestamp": "2022-06-15",
 
+  "data_profile": {
+    "area_m2": 60000,                  // 规模（m²），规模改编前提（§13.3 C_data）
+    "community_return_ratio": 0.18,    // 社区收益比例（数字地租返还）；见 §13.1 Base_Ratio
+    "data_vitality": 0.72,             // 数据活力指数 D（§13.1.1），作 New_Ratio 的 D_hist
+    "completion_year": 2022            // 完成年份（§13.3 C_freshness）
+  },
+
   "problem": {
     "heritage_type": "工业遗产",
     "protection_level": "市级",
@@ -838,7 +922,9 @@ smartplan_cbr/
 
 ---
 
-## 10. 案例库实现的技术路线
+## 10. 案例库实现的技术路线  [远期 · MVP 实际见 V1.8]
+
+> **MVP 收敛状态**：本章描述的 PostGIS + pgvector + GiST/ivfflat 存储与索引方案已在 MVP 中裁剪。MVP 实际 DDL 为普通 PostgreSQL + JSONB 几何（`db/init/01_schema.sql`，几何以 JSONB 存 GeoJSON，中心用 center_lon/center_lat，无 GEOGRAPHY/vector）。本章保留为远期架构参考；索引 / 向量库在案例 > 数千且确有需求时再引入（见《整改 Plan》§三）。
 
 > 本节回答"案例库怎么落地"——从存储选型、数据采集、schema 校验、索引构建到版本演化，给出一套可直接执行的工程方案。案例库是 CBR 系统的"知识基底"，其工程质量直接决定检索质量与系统寿命。
 
@@ -1062,7 +1148,9 @@ pg_dump -Fc heritage_cbr > backups/cases_$(date +%Y%m%d_%H%M).dump
 
 ---
 
-## 11. LLM 在系统中的作用——自然语言交互层
+## 11. LLM 在系统中的作用——自然语言交互层  [远期]
+
+> **MVP 收敛状态**：LLM 已从 MVP 主链路移除，系统当前无任何 LLM 调用（无 embedding、无 Function Calling、无方案生成）。LLM 列为远期 UX 增强，优先级为"结果自然语言润色"与"案例抽取辅助（须人审）"，"对话式追问改权重"作为高优先级 UX，"Function Calling 翻译"后置（见《整改 Plan》§三、建议 9）。本章保留原设计供远期参考；MVP 阶段规划师通过 Streamlit 表单 / API 直接检索。
 
 > 本节回答：LLM 在 CBR + GIS 系统中到底扮演什么角色？核心答案是——**LLM 是规划师与系统之间的"自然语言桥梁"**，让规划师不必填表单、不必学查询语法，用日常语言就能表达想法、获取方案、追问调整。CBR 仍是推理主干，LLM 负责把人话翻译成系统能懂的结构，把系统输出翻译成人能读的方案。
 
@@ -1310,7 +1398,9 @@ LLM 引入便利，也引入风险，必须用 CBR 的约束机制兜底：
 
 ---
 
-## 12. 开源 GIS + CBR 平台的互联实现
+## 12. 开源 GIS + CBR 平台的互联实现  [远期]
+
+> **MVP 收敛状态**：本章的 PostGIS + pgvector 数据层、GeoServer 服务层、QGIS 插件桌面端、CBRkit 算子层已在 MVP 中裁剪。MVP 实际为普通 PostgreSQL(JSONB 几何) + Shapely/geopy 算子 + Streamlit/Folium 展示（`docker-compose.yml` 仅含 db / api / web 三服务，无 geoserver）。本章保留为远期互联架构参考；GeoServer / QGIS 仅作为"对接既有规划院 CIM 工作台"的可选增强单独评估 ROI（见《整改 Plan》§三、建议 8）。
 
 > §7 推荐了 CBR 框架，§10 选定了存储方案，但"CBR 引擎如何调用 GIS 算子""GIS 前端如何展示 CBR 结果"这两个工程问题尚未展开。本节给出具体的开源平台选型与五层互联实现方案，是系统落地的关键工程章节。
 
@@ -3025,13 +3115,105 @@ C_freshness = max(0, 1 - (Y_now - Y_case) / 10)
 - `quality_score < 0.2`：不进入检索候选池
 - `quality_score ≥ 0.8`：可标记为"标杆案例"，检索时优先展示
 
-### 13.4 实现位置
+### 13.4 实现位置与落地状态（V1.9 已落地）
 
-| 公式 | 代码位置 | 实现状态 |
-|------|----------|----------|
-| 数字地租 New_Ratio | `api/adaptation_rules.py`（待新建） | P1 待实现 |
-| C×W 评估 | `api/revise_evaluator.py`（待新建） | P1 待实现 |
-| quality_score | `api/quality_scorer.py`（待新建）或入库时触发器计算 | P1 待实现 |
+| 公式 | 代码位置 | 实现状态 | 对外端点 |
+|------|----------|----------|----------|
+| 数字地租 New_Ratio | `api/adaptation_rules.py` | 已实现（V1.9） | `POST /adapt/return-ratio`、`POST /adapt/data-vitality` |
+| C×W 评估 | `api/revise_evaluator.py` | 已实现（V1.9） | `POST /revise/evaluate` |
+| quality_score | `api/quality_scorer.py`（写入新列 `composite_quality_score`） | 已实现（V1.9） | `POST /quality/score`、`GET /quality/recompute-all` |
+
+> 注意：原 1–5 的 `quality_score` 列仍保留，仅供 `strategy/case_freshness` 的 quality_boost 使用；§13.3 的 0–1 综合分写入新列 `composite_quality_score`（见 `db/init/07_composite_quality.sql`），二者互不干扰。检索降权由 `similarity_config.ENABLE_QUALITY_DOWNWEIGHT` 控制（默认关闭，需先经 `/quality/recompute-all` 回填该列）。单元校验见 `api/test_formulas.py`，四类场景全部对齐公式。
+
+#### §13.4.1 文档标定勘误（doc 表中间值四舍五入导致）
+
+| 公式 | doc 表值 | 忠实公式值 | 说明 |
+|------|----------|------------|------|
+| New_Ratio 远郊工业遗址 | 0.088 | 0.087 | doc 用四舍五入的 `D_new/D_hist=0.49` 中间值；精确值 0.4861 |
+| New_Ratio 政策鼓励区 | 0.178 | 0.179 | doc 用四舍五入的 `0.90`；精确值 0.9028 |
+| quality_score 远郊仅方案 | 0.475 | 0.4625 | doc 用 `C_outcome=0.1`（隐含 feedback=负面）；按 §13.3.3 映射（仅方案+未知反馈）得 `C_outcome=0.35` |
+
+以上三处为文档算术笔误，代码一律按公式忠实实现；`api/test_formulas.py` 已对公式值做断言校验。
+
+---
+
+## 14. Tier 1 / Tier 2 工程能力详解（V1.9 补专章）
+
+> MVP 收敛后，系统在手写两阶段检索之外，已落地一批从五层架构移植并加以简化的工程能力，分为 **Tier 1（检索 / 推理增强）** 与 **Tier 2（治理 / 可观测）**。本章是 V1.8.4「代码已具备、文档原未描述的能力」的正式展开。
+>
+> 设计原则：全部能力在 `api/similarity_config.py` 以单开关启用 / 停用，**默认全开（权限检查除外）且互不耦合**——关闭任一不影响 `/retrieve` 主链路；任何字段缺失均按中性值兜底，保证向后兼容。
+
+### 14.1 能力总览
+
+| 能力 | 模块 | 配置开关 | 对外端点 |
+|------|------|----------|----------|
+| 冷启动判定 | `strategy/cold_start.py` | `ENABLE_COLD_START_CHECK` | `POST /cold-start` |
+| 案例新鲜度衰减 | `strategy/case_freshness.py` | `ENABLE_FRESHNESS_DECAY` | （`/retrieve` 阶段二内部） |
+| 参数比例改编器 | `core/adaptation_mapper.py` | `ENABLE_ADAPTATION` | `POST /adapt` |
+| 修订校验与自动修正 | `core/revision_engine.py` | `ENABLE_REVISION` | `POST /revise` |
+| 审计（链式哈希） | `audit/` | `ENABLE_AUDIT` | `GET /audit/recent`、`/audit/verify`、`/audit/stats` |
+| 权限检查 | `audit/permissions.py` | `ENABLE_PERMISSION_CHECK`（默认关） | — |
+| 检索计数反馈环 | `main.py` | `ENABLE_AUTO_RETRIEVAL_COUNT` | （`/retrieve` 内部） |
+| 子条目检索 | `sub_item_retrieval.py` | `ENABLE_SUB_ITEM_RETRIEVAL` | `POST /sub-items/retrieve`、`GET /cases/{id}/sub-items`、`POST /sub-items` |
+| 采纳追踪 | `adoption_tracker.py` | `ENABLE_ADOPTION_TRACKER` | `POST /adoption/record`、`GET /adoption/stats/{id}`、`GET /adoption/recent` |
+| 质量降权 | `quality_scorer.py` | `ENABLE_QUALITY_DOWNWEIGHT`（默认关） | （`/retrieve` 内部，§13.3.4） |
+
+### 14.2 冷启动判定（Tier 1）
+
+目的：案例库规模或类型覆盖度不足时，自动降级检索模式，避免向规划师返回不可靠的相似案例。由 `HeritageColdStartManager.assess_coverage_async` 返回 `CoverageAssessment`。
+
+阶段判定（阈值见 `ColdStartManager.THRESHOLDS`）：
+
+- `RULES_ONLY`：全局案例 < 50，检索不可靠，退回规则引擎（相似度阈值 0.85，置信度 low）
+- `DEGRADED_B`：同类型 < 2 或全局 < 20，覆盖严重不足，建议跨类型迁移 + 阈值下调至 0.65
+- `DEGRADED_A`：同类型 < 5 或全局 < 50，覆盖一般，混合检索 + 规则兜底，阈值 0.70
+- `NORMAL`：覆盖达标，标准 CBR 检索，阈值 0.75
+
+跨类型迁移：`HERITAGE_TYPE_MIGRATION_MATRIX` 给出「工业遗产 / 历史街区 / 传统民居 / 古建筑群」两两可迁移权重（缺省 0.15，同群组如历史街区↔传统民居为 0.80）。端点 `POST /cold-start` 返回 `system_mode`、类型 / 等级覆盖度、`retrieval_threshold`、`confidence_level`、`recommended_strategy`。`/retrieve` 带 `include_cold_start=true` 时自动评估；`ENABLE_AUTO_COLD_GUARD=true`（默认关）时阶段一半径随模式放大（DEGRADED_A ×1.5、DEGRADED_B ×2）。
+
+### 14.3 案例新鲜度衰减（Tier 1）
+
+`CaseFreshnessDecay` 在 `/retrieve` 阶段二对每候选乘 `freshness = time_factor × adoption_factor × quality_factor`（约 [0.27, 1.25]）：
+
+- `time_factor`：指数半衰期 5 年（`2^(-age/5)`），下限 0.3
+- `adoption_factor`：`retrieval_count < 3` 不惩罚；`adoption_rate < 0.1 → 0.7`，`< 0.3 → 0.85`，否则 1.0
+- `quality_factor`：`verified=True` 时 `1.0 + (quality_score-3.0)×0.1`（上限 1.25）；未审 0.9；pending 1.0
+
+任一 `meta` 字段缺失 → 对应因子取 1.0（中性），保证向后兼容。该系数作用于相似度总分，使过老 / 低使用率 / 未审核案例在精排时自动降权。
+
+### 14.4 参数比例改编器（Tier 1，Reuse）
+
+`AdaptationMapper.adapt` 对 `/retrieve` top-1 的 `review_items` / `lessons_learned` 按参数差异做改编，输出 `AdaptedSuggestion`（含改编值、策略、置信度、是否需人工复核）。策略含 `PROPORTIONAL`（按参考参数比缩放，受法规底限 / 上限约束）、`ABSOLUTE`（保持原值）、`RULE_BOUND`（钳到法规底限，如绿地率 ≥ 30%）、`EXPERT_OVERRIDE`、`NO_ADAPTATION`。规则底限见 `AdaptationRule` 列表（退线 ≥ 10m、建筑间距 ≥ 13m 等）。置信度 < 0.7 或 new/历史 参数差异 > 50% 时标记 `requires_human_review`。端点 `POST /adapt` 输入 `new_case` + `matched_case`，返回改编建议列表。
+
+### 14.5 修订校验与自动修正（Tier 1，Revise）
+
+`RevisionEngine.revise` 对 §14.4 产出逐条做三层校验：
+
+1. 法规底限：改编值低于 `MIN_REQUIREMENTS`（退线 10 / 消防间距 6 / 日照 2 / 绿地率 0.30）时 **自动修正** 为 `≥min`，`action_required=自动修正`
+2. 合理值域：超出 `REASONABLE_RANGES`（退线 [0,100]、建筑高度 [3,500]、容积率 [0.1,15]、停车位 [0,10000]）标记 `需人工判断`
+3. 组合约束：超高层（>100m）+ 高密度（>35%）+ 退线调整 → 标记 `需人工判断`（建议评估消防救援面）
+
+端点 `POST /revise` 接收 `/adapt` 输出，返回每条 `original_suggestion` / `revised_suggestion` / `revision_type` / `action_required`。`regulatory_checker` 暂未引入（置 None，仅走硬编码规则）。
+
+### 14.6 审计（Tier 2）
+
+`AuditLogger` 采用 **链式哈希 + append-only**：每条日志写入 `entry_hash`（含前一条哈希），`/audit/verify` 可验证整表链完整性，任何篡改都会破坏链。`audit_decorator` 自动捕获 `user_id` / `ip_address` / 入参 / 结果 / 异常并写入。端点：`GET /audit/recent`（按事件类型 / 条数）、`GET /audit/verify`（链完整性）、`GET /audit/stats`（近 7 天聚合）。与 §13.4 `quality_score` 的 1–5 列无关，仅使用 `cases.quality_score` 作为 freshness 输入。
+
+### 14.7 权限检查（Tier 2，默认关）
+
+`ENABLE_PERMISSION_CHECK` 默认 `False`（保持向后兼容）。`UserRole` / `check_permission` 提供角色分级；开启后端点按角色鉴权。当前 MVP 不强制鉴权，预留给对接规划院统一身份认证。
+
+### 14.8 检索计数反馈环（Tier 2）
+
+`ENABLE_AUTO_RETRIEVAL_COUNT`（默认开）：`/retrieve` 命中案例后自动 `UPDATE cases SET retrieval_count = retrieval_count + 1`。该计数经 DB 触发器以 EWMA 方式汇入 `cases.adoption_rate`，并最终影响 §14.3 的 `adoption_factor`，形成"被检索越多 → 越被信任"的反馈环（VIEW 事件不更新 adoption_rate）。
+
+### 14.9 子条目检索（Tier 2）
+
+`SubItemRetriever` 把检索粒度从"整个案例"细化到具体 `review_item` / `lesson_learned` / `strategy_hint` / `constraint` / `suggestion`，按 `similarity_tags` 的 Jaccard 匹配（语义维度权重提到 0.35，因为子条目主要是文本 / 标签相似）。端点：`POST /sub-items/retrieve`（按类型 / 标签 / 坐标粗筛）、`GET /cases/{id}/sub-items`（列某案例全部子条目）、`POST /sub-items`（创建 / 更新子条目）。
+
+### 14.10 采纳追踪（Tier 2）
+
+`AdoptionTracker` 记录 `ADOPT` / `REJECT` / `VIEW` / `ADAPT` 事件（来源 web / qgis / api / mobile）。`POST /adoption/record` 写入事件并由 DB 触发器以 EWMA 更新 `cases.adoption_rate`（VIEW 不更新）。`GET /adoption/stats/{id}` 返回某案例采纳统计，`GET /adoption/recent` 列出最近事件。该数据是 §14.3 `adoption_factor` 与 §14.8 反馈环的源头。
 
 ---
 
@@ -3047,6 +3229,8 @@ C_freshness = max(0, 1 - (Y_now - Y_case) / 10)
 | V1.5 | 新增 §12 开源 GIS + CBR 平台的互联实现（五层架构、PostGIS+pgvector、CBRkit+Shapely、GeoServer、QGIS 插件、Folium） |
 | V1.6 | 新增 §12.12 五层互联的详细实现过程（25 步操作手册：环境→数据→算子→服务→桌面→Web） |
 | V1.7 | 新增 §13 P1 文档整改：数字地租 New_Ratio / C×W 评估 / quality_score 可执行公式 + 标定样本 |
+| V1.8 | 文档与代码对齐修订（MVP 收敛）：新增"V1.8 修订"权威说明，更正维度权重（spatial 0.30→0.15）、空间子权重（0.5/0.3/0.2→0.4/0.35/0.25）、检索算法（CBRkit+embedding→`retrieve_two_stage` 两阶段+Jaccard）、存储（PostGIS/GEOGRAPHY→普通 PG+JSONB）；为 §7/§10/§11/§12 重度章节加 [远期] 横幅；补充 Tier1/Tier2 能力与 MVP 边界 |
+| V1.9 | §13 三公式落成真实模块（`api/adaptation_rules.py`/`revise_evaluator.py`/`quality_scorer.py`）+ main.py 端点 + 单测；新增 `composite_quality_score` 列与质量降权开关；种子补 `data_vitality`/`completion_year`（area_m2 已有）；§3/§9 模板补三字段；新增 §14 Tier1/Tier2 能力专章；§13.4 标定勘误 |
 
 **下一步可选深化**：
 - 把 §6.3.2 的改编规则用伪代码/决策表落到可执行形式

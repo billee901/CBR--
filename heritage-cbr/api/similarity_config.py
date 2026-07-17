@@ -71,6 +71,11 @@ ENABLE_AUTO_RETRIEVAL_COUNT: bool = True  # /retrieve 命中后自动累加 case
 ENABLE_SUB_ITEM_RETRIEVAL: bool = True    # 子条目级检索（/sub-items/retrieve）
 ENABLE_ADOPTION_TRACKER: bool = True      # 人工采纳/拒绝事件追踪（/adoption/record, /adoption/stats）
 
+# 8) 质量降权开关（§13.3.4）：检索时按 composite_quality_score 施加惩罚 / 排除 / 标杆标记
+#    默认关闭；需先经 /quality/recompute-all 回填 cases.composite_quality_score 列再开启，
+#    否则所有案例该列为 NULL，降权逻辑自动跳过（不惩罚）。
+ENABLE_QUALITY_DOWNWEIGHT: bool = False
+
 
 def types_in_same_group(a: str, b: str) -> bool:
     """判断两个遗产类型是否落入同一类型群组（可互检）。"""

@@ -13,6 +13,11 @@ CBR 检索走 cbr_engine 的分类型两阶段检索（相似度配置见 simila
   POST /revise            — Revise 阶段规则验证（Tier 1）
   GET  /audit/recent      — 审计日志查询（Tier 2）
   GET  /audit/verify      — 链完整性验证（Tier 2）
+  POST /quality/score     — §13.3 综合质量评分（可选写回）
+  GET  /quality/recompute-all — §13.3 批量回填 composite_quality_score
+  POST /revise/evaluate   — §13.2 C×W 先进性评估
+  POST /adapt/return-ratio — §13.1 数字地租返还比例 New_Ratio
+  POST /adapt/data-vitality — §13.1.1 数据活力指数 D
 """
 
 from fastapi import FastAPI, HTTPException, Request
@@ -33,8 +38,14 @@ from similarity_config import (
     ENABLE_AUTO_RETRIEVAL_COUNT,
     ENABLE_SUB_ITEM_RETRIEVAL,
     ENABLE_ADOPTION_TRACKER,
+    ENABLE_QUALITY_DOWNWEIGHT,
 )
 from audit import audit_decorator, AuditEventType
+
+# §13 三公式模块（P1 已落地）
+from quality_scorer import compute_quality_score, apply_retrieval_downweight
+from revise_evaluator import evaluate_cw
+from adaptation_rules import compute_new_return_ratio, compute_data_vitality
 
 app = FastAPI(title="HeritagePlan CBR API", version="1.2")
 
@@ -125,7 +136,8 @@ async def retrieve(query: CaseQuery, request: Request):
                protection_boundary::text as boundary_geojson,
                buffer_zone_m,
                created_at,
-               retrieval_count, adoption_rate, verified, quality_score
+               retrieval_count, adoption_rate, verified, quality_score,
+               composite_quality_score
         FROM cases
         WHERE is_active = TRUE
           AND ($1::text IS NULL OR protection_level = $1)
@@ -232,6 +244,19 @@ async def retrieve(query: CaseQuery, request: Request):
             finally:
                 await cold_conn.close()
         results = retrieve_two_stage(query_dict, candidates, query.top_k, cold_assessment=cold_assessment)
+
+        # Tier 1/§13.3.4：按 composite_quality_score 施加检索降权
+        # （默认关闭；需先 /quality/recompute-all 回填该列，否则均为 NULL 自动跳过）
+        if ENABLE_QUALITY_DOWNWEIGHT and results:
+            kept = []
+            for r in results:
+                dw = apply_retrieval_downweight(r.get("composite_quality_score"), r["similarity"])
+                if dw["exclude"]:
+                    continue  # quality_score < 0.2：不进入候选池
+                r["similarity"] = dw["similarity"]
+                r["quality_downweight"] = dw
+                kept.append(r)
+            results = kept
     else:
         results = []
 
@@ -818,6 +843,166 @@ async def adoption_recent(limit: int = 50):
 
 
 # ---------------------------------------------------------------------------
+# §13 三公式端点（P1 已落地，对应 api/quality_scorer.py / revise_evaluator.py / adaptation_rules.py）
+# ---------------------------------------------------------------------------
+
+class QualityScoreRequest(BaseModel):
+    """§13.3 quality_score 入参。可选写回指定案例列。"""
+    protection_boundary: Optional[Any] = None
+    main_challenges: Optional[List[Any]] = None
+    core_strategies: Optional[List[Any]] = None
+    community_return_ratio: Optional[float] = None
+    area_m2: Optional[float] = None
+    buffer_zone_m: Optional[float] = None
+    review_scores: Optional[List[float]] = None
+    status: Optional[str] = None
+    feedback: Optional[str] = None
+    completion_year: Optional[int] = None
+    current_year: Optional[int] = None
+    case_id: Optional[str] = None     # 若提供且 persist=True，写回 composite_quality_score
+    persist: bool = False
+
+
+@app.post("/quality/score")
+async def quality_score(req: QualityScoreRequest, request: Request):
+    """§13.3 综合质量评分；可选将结果写回指定案例的 composite_quality_score 列。"""
+    res = compute_quality_score(
+        protection_boundary=req.protection_boundary,
+        main_challenges=req.main_challenges,
+        core_strategies=req.core_strategies,
+        community_return_ratio=req.community_return_ratio,
+        area_m2=req.area_m2,
+        buffer_zone_m=req.buffer_zone_m,
+        review_scores=req.review_scores,
+        status=req.status,
+        feedback=req.feedback,
+        completion_year=req.completion_year,
+        current_year=req.current_year,
+    )
+    if req.case_id and req.persist:
+        conn = await asyncpg.connect(**DB_CONFIG)
+        try:
+            await conn.execute(
+                "UPDATE cases SET composite_quality_score=$1 WHERE case_id=$2",
+                res["quality_score"], req.case_id,
+            )
+        finally:
+            await conn.close()
+    return res
+
+
+@app.get("/quality/recompute-all")
+async def quality_recompute_all(current_year: Optional[int] = None):
+    """批量重算所有活跃案例的 composite_quality_score 并写回。
+
+    从库内可用字段计算 C_data / C_freshness；评审分与实施效果在库内暂无对应列时取默认值
+    （C_review=0.5，status 缺失按「仅方案」→ C_outcome=0.2）。用于启用
+    ENABLE_QUALITY_DOWNWEIGHT 前的列回填。
+    """
+    conn = await asyncpg.connect(**DB_CONFIG)
+    try:
+        rows = await conn.fetch(
+            """
+            SELECT case_id, protection_boundary, main_challenges, core_strategies,
+                   buffer_zone_m, case_json::text AS case_json
+            FROM cases WHERE is_active = TRUE
+            """
+        )
+        updated = []
+        for r in rows:
+            cj = json.loads(r["case_json"]) if r["case_json"] else {}
+            res = compute_quality_score(
+                protection_boundary=r["protection_boundary"],
+                main_challenges=json.loads(r["main_challenges"]) if r["main_challenges"] else [],
+                core_strategies=json.loads(r["core_strategies"]) if r["core_strategies"] else [],
+                community_return_ratio=cj.get("community_return_ratio"),
+                area_m2=cj.get("area_m2"),
+                buffer_zone_m=r["buffer_zone_m"],
+                status=cj.get("outcome_status"),
+                feedback=cj.get("outcome_feedback"),
+                completion_year=cj.get("completion_year"),
+                current_year=current_year,
+            )
+            await conn.execute(
+                "UPDATE cases SET composite_quality_score=$1 WHERE case_id=$2",
+                res["quality_score"], r["case_id"],
+            )
+            updated.append({"case_id": r["case_id"], "quality_score": res["quality_score"]})
+        return {"updated": len(updated), "cases": updated}
+    finally:
+        await conn.close()
+
+
+class ReviseEvalRequest(BaseModel):
+    """§13.2 C×W 评估入参。"""
+    protection_boundary: Optional[Any] = None
+    buffer_zone_m: Optional[float] = None
+    core_strategies: Optional[List[Any]] = None
+    wisdom_tech: Optional[List[Any]] = None
+    community_return_ratio: Optional[float] = None
+    risk_mitigation: Optional[List[Any]] = None
+    r_digital: Optional[float] = None
+    r_human: Optional[float] = None
+    r_sustain: Optional[float] = None
+    digital_text: Optional[str] = None
+    human_text: Optional[str] = None
+    sustain_text: Optional[str] = None
+
+
+@app.post("/revise/evaluate")
+async def revise_evaluate(req: ReviseEvalRequest, request: Request):
+    """§13.2 C×W 先进性评估（Revise 阶段规则校验前置）。"""
+    return evaluate_cw(
+        protection_boundary=req.protection_boundary,
+        buffer_zone_m=req.buffer_zone_m,
+        core_strategies=req.core_strategies,
+        wisdom_tech=req.wisdom_tech,
+        community_return_ratio=req.community_return_ratio,
+        risk_mitigation=req.risk_mitigation,
+        r_digital=req.r_digital,
+        r_human=req.r_human,
+        r_sustain=req.r_sustain,
+        digital_text=req.digital_text,
+        human_text=req.human_text,
+        sustain_text=req.sustain_text,
+    )
+
+
+class ReturnRatioRequest(BaseModel):
+    """§13.1 New_Ratio 入参。"""
+    base_ratio: float
+    d_new: float
+    d_hist: float
+    alpha: float = 1.0
+    beta: float = 1.0
+
+
+@app.post("/adapt/return-ratio")
+async def adapt_return_ratio(req: ReturnRatioRequest, request: Request):
+    """§13.1 数字地租返还比例 New_Ratio = Base_Ratio × (D_new/D_hist) × α × β。"""
+    return compute_new_return_ratio(req.base_ratio, req.d_new, req.d_hist, req.alpha, req.beta)
+
+
+class DataVitalityRequest(BaseModel):
+    """§13.1.1 数据活力指数 D 入参（原始值，自动归一化）。"""
+    poi_density: Optional[float] = None
+    traffic_flow: Optional[float] = None
+    iot_coverage: Optional[float] = None
+    digital_asset_level: Optional[float] = None
+
+
+@app.post("/adapt/data-vitality")
+async def adapt_data_vitality(req: DataVitalityRequest, request: Request):
+    """§13.1.1 数据活力指数 D = 0.3·P_density + 0.3·T_flow + 0.2·I_coverage + 0.2·D_asset。"""
+    return {"data_vitality": compute_data_vitality(
+        poi_density=req.poi_density,
+        traffic_flow=req.traffic_flow,
+        iot_coverage=req.iot_coverage,
+        digital_asset_level=req.digital_asset_level,
+    )}
+
+
+# ---------------------------------------------------------------------------
 # 启动期自动跑一次迁移（幂等）
 # ---------------------------------------------------------------------------
 
@@ -835,6 +1020,7 @@ async def _run_migrations():
         "04_seed_quality_data.sql",
         "05_sub_items.sql",
         "06_adoption_events.sql",
+        "07_composite_quality.sql",
     ]
     conn = await asyncpg.connect(**DB_CONFIG)
     try:
