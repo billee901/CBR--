@@ -8,6 +8,8 @@ CBR 检索走 cbr_engine 的分类型两阶段检索（相似度配置见 simila
   POST /retrieve          — CBR 分类型两阶段检索
   GET  /cases/{id}/geojson — 案例 GeoJSON
   GET  /cases             — 列出所有案例
+  POST /cases             — 录入单条案例（方便导入）
+  POST /cases/import      — 批量导入（JSON 数组 / CSV）
   POST /cold-start        — 冷启动阶段评估（Tier 1）
   POST /adapt             — Reuse 阶段参数改编（Tier 1）
   POST /revise            — Revise 阶段规则验证（Tier 1）
@@ -18,6 +20,9 @@ CBR 检索走 cbr_engine 的分类型两阶段检索（相似度配置见 simila
   POST /revise/evaluate   — §13.2 C×W 先进性评估
   POST /adapt/return-ratio — §13.1 数字地租返还比例 New_Ratio
   POST /adapt/data-vitality — §13.1.1 数据活力指数 D
+  POST /geo/detect         — 检测上传空间数据的坐标系
+  POST /geo/convert        — 上传空间数据→WGS84/GCJ02/BD09 转换
+  POST /geo/convert-to-case — 上传空间数据→自动投影→录入案例库
 """
 
 from fastapi import FastAPI, HTTPException, Request
@@ -26,6 +31,8 @@ from typing import Optional, List, Any, Dict
 import asyncpg
 import json
 import os
+import csv
+import io
 import geopy.distance
 
 from cbr_engine import retrieve_two_stage
@@ -47,7 +54,7 @@ from quality_scorer import compute_quality_score, apply_retrieval_downweight
 from revise_evaluator import evaluate_cw
 from adaptation_rules import compute_new_return_ratio, compute_data_vitality
 
-app = FastAPI(title="HeritagePlan CBR API", version="1.2")
+app = FastAPI(title="基于GIS+CBR的历史文化遗产保护平台 API", version="1.3")
 
 DB_CONFIG = {
     "host": os.environ.get("DB_HOST", "localhost"),
@@ -56,6 +63,27 @@ DB_CONFIG = {
     "user": os.environ.get("DB_USER", "cbr"),
     "password": os.environ.get("DB_PASSWORD", "cbr_dev_2026"),
 }
+
+# 案例写入 SQL（仅在 cases 表真实存在的列上操作；扩展字段透传进 case_json）
+# 注：area_m2 / data_vitality / completion_year / status 并非 cases 表的列，
+# 仅存于 case_json，避免触发表结构约束。
+_INSERT_CASE_SQL = """
+INSERT INTO cases (
+    case_id, case_name, heritage_type, protection_level,
+    main_challenges, core_strategies, case_json,
+    center_lon, center_lat, protection_boundary, buffer_zone_m,
+    is_active, verified, retrieval_count, adoption_rate,
+    created_at, updated_at
+) VALUES (
+    $1, $2, $3, $4,
+    $5::jsonb, $6::jsonb, $7::jsonb,
+    $8, $9, $10::jsonb, $11,
+    TRUE, FALSE, 0, 0.0,
+    now(), now()
+)
+ON CONFLICT (case_id) DO NOTHING
+RETURNING case_id
+"""
 
 
 class CaseQuery(BaseModel):
@@ -86,6 +114,68 @@ class AdaptRequest(BaseModel):
 class ReviseRequest(BaseModel):
     suggestions: List[Any]         # AdaptRequest 输出
     new_case: Dict[str, Any]
+
+
+class CaseCreate(BaseModel):
+    """单条案例录入（仅使用 cases 表真实存在的列）"""
+    case_id: str
+    case_name: str
+    heritage_type: Optional[str] = None
+    protection_level: Optional[str] = None
+    center_lon: float
+    center_lat: float
+    main_challenges: Optional[List[str]] = []
+    core_strategies: Optional[List[str]] = []
+    protection_boundary: Optional[Any] = None   # GeoJSON geometry（可选）
+    buffer_zone_m: Optional[int] = 15
+    extra: Optional[Dict[str, Any]] = {}         # area_m2/data_vitality/completion_year 等存这里
+
+
+class CaseImportRequest(BaseModel):
+    """批量导入：可同时给 JSON 案例数组与 CSV 文本"""
+    cases: Optional[List[CaseCreate]] = None
+    csv: Optional[str] = None
+
+
+def _parse_csv_cases(text: str) -> List[CaseCreate]:
+    """解析 CSV：列含 case_id,case_name,heritage_type,protection_level,
+    center_lon,center_lat,main_challenges(分号分隔),core_strategies(分号分隔),buffer_zone_m"""
+    reader = csv.DictReader(io.StringIO(text.strip()))
+    out: List[CaseCreate] = []
+    for row in reader:
+        row = {k.strip(): (v.strip() if isinstance(v, str) else v) for k, v in row.items()}
+        if not row.get("case_id") or not row.get("case_name"):
+            continue
+        out.append(CaseCreate(
+            case_id=row["case_id"],
+            case_name=row["case_name"],
+            heritage_type=row.get("heritage_type") or None,
+            protection_level=row.get("protection_level") or None,
+            center_lon=float(row["center_lon"]),
+            center_lat=float(row["center_lat"]),
+            main_challenges=[x for x in (row.get("main_challenges") or "").split(";") if x] or [],
+            core_strategies=[x for x in (row.get("core_strategies") or "").split(";") if x] or [],
+            buffer_zone_m=int(row["buffer_zone_m"]) if row.get("buffer_zone_m") else 15,
+        ))
+    return out
+
+
+async def _insert_one(conn, c: CaseCreate):
+    """写入单条案例，返回 (inserted: bool, error: str|None)"""
+    try:
+        row = await conn.fetchrow(
+            _INSERT_CASE_SQL,
+            c.case_id, c.case_name, c.heritage_type, c.protection_level,
+            json.dumps(c.main_challenges or []),
+            json.dumps(c.core_strategies or []),
+            json.dumps(c.extra or {}),
+            c.center_lon, c.center_lat,
+            json.dumps(c.protection_boundary) if c.protection_boundary else None,
+            c.buffer_zone_m or 15,
+        )
+        return (row is not None, None)
+    except Exception as e:  # 单条失败不影响其余
+        return (False, str(e))
 
 
 @app.get("/health")
@@ -337,6 +427,52 @@ async def list_cases():
     )
     await conn.close()
     return {"cases": [dict(r) for r in rows]}
+
+
+# ---------------------------------------------------------------------------
+# 案例导入（方便录入 / 批量导入）
+# ---------------------------------------------------------------------------
+
+@app.post("/cases")
+async def create_case(c: CaseCreate):
+    """录入单条案例"""
+    conn = await asyncpg.connect(**DB_CONFIG)
+    try:
+        inserted, err = await _insert_one(conn, c)
+        if err:
+            raise HTTPException(400, f"导入失败：{err}")
+        if not inserted:
+            return {"inserted": False, "case_id": c.case_id,
+                    "reason": "已存在同名 case_id（跳过）"}
+        return {"inserted": True, "case_id": c.case_id}
+    finally:
+        await conn.close()
+
+
+@app.post("/cases/import")
+async def import_cases(req: CaseImportRequest):
+    """批量导入：JSON 案例数组 或 CSV 文本（两者可并存）"""
+    cases = list(req.cases or [])
+    if req.csv and req.csv.strip():
+        cases += _parse_csv_cases(req.csv)
+    if not cases:
+        raise HTTPException(400, "cases 与 csv 均为空")
+
+    conn = await asyncpg.connect(**DB_CONFIG)
+    inserted, skipped, errors = 0, 0, []
+    try:
+        for c in cases:
+            ok, err = await _insert_one(conn, c)
+            if ok:
+                inserted += 1
+            elif err:
+                errors.append({"case_id": c.case_id, "error": err})
+            else:
+                skipped += 1
+    finally:
+        await conn.close()
+    return {"total": len(cases), "inserted": inserted,
+            "skipped": skipped, "errors": errors}
 
 
 # ---------------------------------------------------------------------------
@@ -1000,6 +1136,188 @@ async def adapt_data_vitality(req: DataVitalityRequest, request: Request):
         iot_coverage=req.iot_coverage,
         digital_asset_level=req.digital_asset_level,
     )}
+
+
+# ---------------------------------------------------------------------------
+# 坐标系转换端点（集成 geo-upload skill）
+# 支持 SHP/GeoJSON/KML/DXF/CSV → WGS84/GCJ-02/BD-09
+# ---------------------------------------------------------------------------
+
+from fastapi import UploadFile, File, Form
+from geo_upload.converter import detect_info, convert_to
+
+import tempfile
+import shutil
+
+
+@app.post("/geo/detect")
+async def geo_detect(
+    file: UploadFile = File(...),
+    lng_col: Optional[str] = Form(None),
+    lat_col: Optional[str] = Form(None),
+):
+    """检测上传空间数据的坐标系（EPSG / 类型 / 范围 / 候选）。
+
+    支持 SHP（需连同 .prj 一起打包）/ GeoJSON / KML / DXF / CSV。
+    """
+    # 保存到临时文件
+    suffix = os.path.splitext(file.filename or "")[1]
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        shutil.copyfileobj(file.file, tmp)
+        tmp_path = tmp.name
+    try:
+        info = detect_info(tmp_path, lng_col, lat_col)
+        return info
+    except Exception as e:
+        raise HTTPException(400, f"检测失败：{e}")
+    finally:
+        os.unlink(tmp_path)
+
+
+@app.post("/geo/convert")
+async def geo_convert(
+    file: UploadFile = File(...),
+    crs: Optional[str] = Form(None),        # 源 EPSG，如 EPSG:4547
+    target: str = Form("wgs84"),            # wgs84 / gcj02 / bd09
+    offset_lat: float = Form(0),
+    offset_lng: float = Form(0),
+    lng_col: Optional[str] = Form(None),
+    lat_col: Optional[str] = Form(None),
+):
+    """将上传的空间数据重投影并返回 GeoJSON。
+
+    - 支持格式：SHP / GeoJSON / KML / DXF / CSV
+    - 输出坐标系：WGS84（Leaflet/Folium）/ GCJ-02（高德/腾讯）/ BD-09（百度）
+    - 返回 GeoJSON FeatureCollection + 范围 + 校验结果
+    """
+    suffix = os.path.splitext(file.filename or "")[1]
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        shutil.copyfileobj(file.file, tmp)
+        tmp_path = tmp.name
+    out_path = tmp_path + ".geojson"
+    try:
+        result = convert_to(
+            path=tmp_path,
+            output=out_path,
+            crs=crs,
+            target=target,
+            offset_lat=offset_lat,
+            offset_lng=offset_lng,
+            lng_col=lng_col,
+            lat_col=lat_col,
+        )
+        # 读取转换后的 GeoJSON
+        with open(out_path, "r", encoding="utf-8") as f:
+            geojson = json.load(f)
+        return {
+            "output": result["output"],
+            "target": result["target"],
+            "feature_count": result["feature_count"],
+            "bounds": result["bounds"],
+            "validation": result["validation"],
+            "geojson": geojson,
+        }
+    except Exception as e:
+        raise HTTPException(400, f"转换失败：{e}")
+    finally:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        if os.path.exists(out_path):
+            os.unlink(out_path)
+
+
+@app.post("/geo/convert-to-case")
+async def geo_convert_to_case(
+    file: UploadFile = File(...),
+    case_id: str = Form(...),
+    case_name: str = Form(...),
+    heritage_type: Optional[str] = Form(None),
+    protection_level: Optional[str] = Form(None),
+    crs: Optional[str] = Form(None),
+    buffer_zone_m: int = Form(15),
+    main_challenges: Optional[str] = Form(None),   # 分号分隔
+    core_strategies: Optional[str] = Form(None),    # 分号分隔
+    extra: Optional[str] = Form(None),              # JSON 字符串
+):
+    """上传空间数据 → 自动投影到 WGS84 → 录入案例库。
+
+    一站式：上传 SHP/GeoJSON/KML/DXF/CSV，自动转换坐标系后，
+    用首个要素的中心点作为案例坐标，保护范围几何作为 protection_boundary。
+    """
+    suffix = os.path.splitext(file.filename or "")[1]
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        shutil.copyfileobj(file.file, tmp)
+        tmp_path = tmp.name
+    out_path = tmp_path + ".geojson"
+    try:
+        result = convert_to(
+            path=tmp_path,
+            output=out_path,
+            crs=crs,
+            target="wgs84",
+        )
+        with open(out_path, "r", encoding="utf-8") as f:
+            geojson = json.load(f)
+
+        features = geojson.get("features", [])
+        if not features:
+            raise HTTPException(400, "转换后无要素，无法创建案例")
+
+        # 取首个要素的几何作为保护范围
+        first_geom = features[0].get("geometry")
+
+        # 计算所有坐标的中心点
+        from geo_upload.readers import collect_coords
+        vals = collect_coords(geojson)
+        if not vals:
+            raise HTTPException(400, "转换后无坐标")
+        center_lon = sum(v[0] for v in vals) / len(vals)
+        center_lat = sum(v[1] for v in vals) / len(vals)
+
+        # 解析挑战/策略
+        challenges = [x for x in (main_challenges or "").split(";") if x] or []
+        strategies = [x for x in (core_strategies or "").split(";") if x] or []
+        extra_dict = json.loads(extra) if extra and extra.strip() else {}
+
+        # 写入数据库
+        c = CaseCreate(
+            case_id=case_id,
+            case_name=case_name,
+            heritage_type=heritage_type or None,
+            protection_level=protection_level or None,
+            center_lon=center_lon,
+            center_lat=center_lat,
+            main_challenges=challenges,
+            core_strategies=strategies,
+            protection_boundary=first_geom,
+            buffer_zone_m=buffer_zone_m,
+            extra=extra_dict,
+        )
+        conn = await asyncpg.connect(**DB_CONFIG)
+        try:
+            inserted, err = await _insert_one(conn, c)
+            if err:
+                raise HTTPException(400, f"案例写入失败：{err}")
+            return {
+                "inserted": inserted,
+                "case_id": case_id,
+                "center_lon": center_lon,
+                "center_lat": center_lat,
+                "feature_count": result["feature_count"],
+                "bounds": result["bounds"],
+                "validation": result["validation"],
+            }
+        finally:
+            await conn.close()
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(400, f"处理失败：{e}")
+    finally:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        if os.path.exists(out_path):
+            os.unlink(out_path)
 
 
 # ---------------------------------------------------------------------------

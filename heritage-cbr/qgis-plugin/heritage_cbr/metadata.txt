@@ -1,6 +1,6 @@
 [general]
-name=HeritagePlan CBR
-description=文物保护规划案例推理检索
+name=基于GIS+CBR的历史文化遗产保护平台
+description=历史文化遗产保护规划案例推理检索
 version=0.1
 qgisMinimumVersion=3.16
 author=HeritagePlan Team
